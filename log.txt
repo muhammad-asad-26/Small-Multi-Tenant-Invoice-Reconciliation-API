@@ -1,0 +1,213 @@
+============================= test session starts =============================
+platform win32 -- Python 3.9.13, pytest-8.4.2, pluggy-1.6.0 -- C:\Users\M.ASAD\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\M.ASAD\Desktop\assessment
+configfile: pyproject.toml
+plugins: anyio-4.10.0
+collecting ... collected 5 items
+
+tests/test_api.py::test_tenant_creation PASSED
+tests/test_api.py::test_invoice_creation PASSED
+tests/test_api.py::test_idempotent_import FAILED
+tests/test_api.py::test_reconciliation_logic DEBUG INVOICE: {'amount': 500.0, 'currency': 'USD', 'invoice_date': '2023-05-01T00:00:00', 'description': 'Consulting Services', 'vendor_id': None, 'invoice_number': None, 'id': '1f95c2fc-287d-49e9-8517-d2cd1ff8dc19', 'tenant_id': '6c30dcca-1bb3-4dc1-860c-9860fd8c257a', 'status': 'open', 'created_at': '2026-01-23T12:19:09.448263'}
+DEBUG TX: [{'amount': 500.0, 'currency': 'USD', 'posted_at': '2023-05-02T10:00:00', 'description': 'Payment for Consulting', 'external_id': None, 'id': 'e2b0062a-3adf-4210-974f-2c04054b28b6', 'tenant_id': '6c30dcca-1bb3-4dc1-860c-9860fd8c257a', 'created_at': '2026-01-23T12:19:09.452489'}]
+PASSED
+tests/test_api.py::test_ai_explanation_endpoint PASSED
+
+================================== FAILURES ===================================
+___________________________ test_idempotent_import ____________________________
+
+client = <starlette.testclient.TestClient object at 0x000002880CD244C0>
+
+    def test_idempotent_import(client):
+        tenant_id = test_tenant_creation(client)
+        payload = {
+            "transactions": [
+                {"amount": 100.50, "currency": "USD", "posted_at": "2023-01-01T12:00:00Z", "description": "Test Tx"}
+            ]
+        }
+        key = str(uuid.uuid4())
+    
+        # First call
+>       resp1 = client.post(
+            f"/api/v1/tenants/{tenant_id}/bank-transactions/import",
+            json=payload,
+            headers={"idempotency-key": key}
+        )
+
+tests\test_api.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\LocalCache\local-packages\Python39\site-packages\starlette\testclient.py:552: in post
+    return super().post(
+..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\LocalCache\local-packages\Python39\site-packages\httpx\_client.py:1144: in post
+    return self.request(
+..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\LocalCache\local-packages\Python39\site-packages\starlette\testclient.py:451: in request
+    return super().request(
+..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\LocalCache\local-packages\Python39\site-packages\httpx\_client.py:825: in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\LocalCache\local-packages\Python39\site-packages\httpx\_client.py:914: in send
+    response = self._send_handling_auth(
+..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\LocalCache\local-packages\Python39\site-packages\httpx\_client.py:942: in _send_handling_auth
+    response = self._send_handling_redirects(
+..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\LocalCache\local-packages\Python39\site-packages\httpx\_client.py:979: in _send_handling_redirects
+    response = self._send_single_request(request)
+..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\LocalCache\local-packages\Python39\site-packages\httpx\_client.py:1014: in _send_single_request
+    response = transport.handle_request(request)
+..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\LocalCache\local-packages\Python39\site-packages\starlette\testclient.py:354: in handle_request
+    raise exc
+..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\LocalCache\local-packages\Python39\site-packages\starlette\testclient.py:351: in handle_request
+    portal.call(self.app, scope, receive, send)
+..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\LocalCache\local-packages\Python39\site-packages\anyio\from_thread.py:291: in call
+    return cast(T_Retval, self.start_task_soon(func, *args).result())
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.9_3.9.3568.0_x64__qbz5n2kfra8p0\lib\concurrent\futures\_base.py:446: in result
+    return self.__get_result()
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.9_3.9.3568.0_x64__qbz5n2kfra8p0\lib\concurrent\futures\_base.py:391: in __get_result
+    raise self._exception
+..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\LocalCache\local-packages\Python39\site-packages\anyio\from_thread.py:222: in _call_func
+    retval = await retval_or_awaitable
+..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\LocalCache\local-packages\Python39\site-packages\fastapi\applications.py:1135: in __call__
+    await super().__call__(scope, receive, send)
+..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\LocalCache\local-packages\Python39\site-packages\starlette\applications.py:113: in __call__
+    await self.middleware_stack(scope, receive, send)
+..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\LocalCache\local-packages\Python39\site-packages\starlette\middleware\errors.py:186: in __call__
+    raise exc
+..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\LocalCache\local-packages\Python39\site-packages\starlette\middleware\errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\LocalCache\local-packages\Python39\site-packages\starlette\middleware\exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\LocalCache\local-packages\Python39\site-packages\starlette\_exception_handler.py:53: in wrapped_app
+    raise exc
+..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\LocalCache\local-packages\Python39\site-packages\starlette\_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\LocalCache\local-packages\Python39\site-packages\fastapi\middleware\asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\LocalCache\local-packages\Python39\site-packages\starlette\routing.py:716: in __call__
+    await self.middleware_stack(scope, receive, send)
+..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\LocalCache\local-packages\Python39\site-packages\starlette\routing.py:736: in app
+    await route.handle(scope, receive, send)
+..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\LocalCache\local-packages\Python39\site-packages\starlette\routing.py:290: in handle
+    await self.app(scope, receive, send)
+..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\LocalCache\local-packages\Python39\site-packages\fastapi\routing.py:115: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\LocalCache\local-packages\Python39\site-packages\starlette\_exception_handler.py:53: in wrapped_app
+    raise exc
+..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\LocalCache\local-packages\Python39\site-packages\starlette\_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\LocalCache\local-packages\Python39\site-packages\fastapi\routing.py:101: in app
+    response = await f(request)
+..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\LocalCache\local-packages\Python39\site-packages\fastapi\routing.py:355: in app
+    raw_response = await run_endpoint_function(
+..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\LocalCache\local-packages\Python39\site-packages\fastapi\routing.py:245: in run_endpoint_function
+    return await run_in_threadpool(dependant.call, **values)
+..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\LocalCache\local-packages\Python39\site-packages\starlette\concurrency.py:38: in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\LocalCache\local-packages\Python39\site-packages\anyio\to_thread.py:56: in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\LocalCache\local-packages\Python39\site-packages\anyio\_backends\_asyncio.py:2476: in run_sync_in_worker_thread
+    return await future
+..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\LocalCache\local-packages\Python39\site-packages\anyio\_backends\_asyncio.py:967: in run
+    result = context.run(func, *args)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+tenant_id = '28fe9fbb-bb05-4547-9e64-2f9dbece892f'
+payload = ImportTransactionsRequest(transactions=[BankTransactionCreate(amount=100.5, currency='USD', posted_at=datetime.datetime(2023, 1, 1, 12, 0, tzinfo=TzInfo(0)), description='Test Tx', external_id=None)])
+idempotency_key = 'f03979b7-507a-405a-ac72-bc3a5934ca2d'
+db = <sqlalchemy.orm.session.Session object at 0x000002880CE1F4F0>
+
+    @router.post("/tenants/{tenant_id}/bank-transactions/import", response_model=List[BankTransactionResponse])
+    def import_transactions(
+        tenant_id: str,
+        payload: ImportTransactionsRequest,
+        idempotency_key: Optional[str] = Header(None),
+        db: Session = Depends(get_db)
+    ):
+        if not idempotency_key:
+            # If no key provided, just process (or could require it)
+            # Requirement says "Implement via Idempotency-Key" so we should probably enforce or strongly suggest
+            pass # proceed without idempotency check
+        else:
+            # Check idempotency
+            stmt = select(IdempotencyRecord).where(
+                IdempotencyRecord.key == idempotency_key,
+                IdempotencyRecord.tenant_id == tenant_id
+            )
+            record = db.execute(stmt).scalar_one_or_none()
+    
+            # Calculate payload hash
+            payload_str = payload.model_dump_json()
+            payload_hash = hashlib.sha256(payload_str.encode()).hexdigest()
+    
+            if record:
+                if record.payload_hash != payload_hash:
+                    raise HTTPException(status_code=409, detail="Idempotency key reused with different payload")
+                # Return cached response
+                # We stored response body as JSON string
+                if record.response_body:
+                    import json
+                    return json.loads(record.response_body)
+                else:
+                    # Should not happen if logic is correct
+                    return []
+    
+        # Process Import
+        created_txs = []
+        for tx_data in payload.transactions:
+            tx = BankTransaction(
+                id=str(uuid.uuid4()),
+                tenant_id=tenant_id,
+                **tx_data.model_dump()
+            )
+            db.add(tx)
+            created_txs.append(tx)
+    
+        db.commit()
+    
+        # Refresh to get timestamps etc
+        for tx in created_txs:
+            db.refresh(tx)
+    
+        response_data = [BankTransactionResponse.model_validate(tx).model_dump(mode='json') for tx in created_txs] # Convert to JSON-compatible list for storage
+    
+        # Save Idempotency Record if key provided
+        if idempotency_key:
+            record = IdempotencyRecord(
+                key=idempotency_key,
+                tenant_id=tenant_id,
+                payload_hash=payload_hash,
+                response_code=200,
+>               response_body=json.dumps(response_data, default=str)
+            )
+E           UnboundLocalError: local variable 'json' referenced before assignment
+
+app\api\v1\transactions.py:76: UnboundLocalError
+============================== warnings summary ===============================
+..\..\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\LocalCache\local-packages\Python39\site-packages\strawberry\fastapi\router.py:16
+  C:\Users\M.ASAD\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\LocalCache\local-packages\Python39\site-packages\strawberry\fastapi\router.py:16: DeprecationWarning: The 'lia' package has been renamed to 'cross_web'. Please update your imports from 'from lia import ...' to 'from cross_web import ...'. The 'lia' package will be removed in a future version.
+    from lia import HTTPException, StarletteRequestAdapter
+
+app\schemas\schemas.py:9
+  C:\Users\M.ASAD\Desktop\assessment\app\schemas\schemas.py:9: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.12/migration/
+    class TenantResponse(BaseModel):
+
+app\schemas\schemas.py:26
+  C:\Users\M.ASAD\Desktop\assessment\app\schemas\schemas.py:26: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.12/migration/
+    class InvoiceResponse(InvoiceCreate):
+
+app\schemas\schemas.py:43
+  C:\Users\M.ASAD\Desktop\assessment\app\schemas\schemas.py:43: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.12/migration/
+    class BankTransactionResponse(BankTransactionCreate):
+
+app\schemas\schemas.py:52
+  C:\Users\M.ASAD\Desktop\assessment\app\schemas\schemas.py:52: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.12/migration/
+    class MatchResponse(BaseModel):
+
+tests/test_api.py::test_tenant_creation
+  C:\Users\M.ASAD\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.9_qbz5n2kfra8p0\LocalCache\local-packages\Python39\site-packages\_pytest\python.py:161: PytestReturnNotNoneWarning: Test functions should return None, but tests/test_api.py::test_tenant_creation returned <class 'str'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_api.py::test_idempotent_import - UnboundLocalError: local v...
+=================== 1 failed, 4 passed, 6 warnings in 0.81s ===================
